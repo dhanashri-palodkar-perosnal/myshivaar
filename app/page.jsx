@@ -1,6 +1,7 @@
 'use client';
 import {useState,useEffect} from 'react';
-import Catalogue,{PracticeHeading} from './catalogue';
+import {PracticeHeading} from './catalogue';
+import Directory,{CategoryGrid,directoryCopy} from './directory';
 import Account,{authCopy,usePilotAuth} from './account';
 
 const languages = [{id:'en',label:'English'},{id:'mr',label:'मराठी'},{id:'hi',label:'हिन्दी'}];
@@ -231,6 +232,8 @@ function Landscape(){return <svg aria-hidden="true" viewBox="0 0 440 340" preser
 
 export default function Home(){
  const [locale,setLocale]=useState('en'),[tab,T]=useState('home'),[q,Q]=useState(''),[saved,S]=useState(false),[checks,C]=useState([false,false,false,false]),[answer,A]=useState(''),[review,R]=useState(false);
+ const [category,setCategory]=useState('all');
+ const d=directoryCopy(locale);
  const auth=usePilotAuth();
  const accountText=authCopy(locale);
  useEffect(()=>{if(new URLSearchParams(window.location.search).get('account')==='1')T('account')},[]);
@@ -238,31 +241,35 @@ export default function Home(){
  useEffect(()=>{document.documentElement.lang=locale},[locale]);
  const changeLanguage=(id)=>{if(!languages.some(l=>l.id===id))return;setLocale(id);try{localStorage.setItem('shivaar-language',id)}catch{}};
  const t=(key)=>messages[locale]?.[key]??messages.en[key]??key;
- const tabs=[['home',t('home')],['schemes',t('schemes')],['checklist',t('documents')],['farm',t('my_farm')],['feedback',t('feedback')]];
+ const tabs=[['home',t('home')],['catalogue',d.catalogue],['checklist',t('documents')],['farm',t('my_farm')],['feedback',t('feedback')]];
  const docs=[t('identity_document'),t('land_record_7_12'),t('bank_account_proof'),t('quotation')];
  const title=t('farm_mechanisation_subsidy');
  const count=checks.filter(Boolean).length;
  const searchText='कृषी यांत्रिकीकरण अनुदान ट्रॅक्टर अवजारे ट्रैक्टर उपकरण योजना कृषि यंत्रीकरण खेती tractor farm mechanisation mechanization subsidy equipment machinery';
  const matches=q.trim().toLowerCase().split(/\s+/).every(word=>searchText.includes(word));
- const go=(id)=>{T(id);window.scrollTo({top:0,behavior:'auto'})};
- const tiles=[['schemes',t('find_schemes'),t('find_support_based_on_your_farming_needs')],['checklist',t('prepare_documents'),t('see_what_is_ready_and_what_is_missing')],['farm',t('my_farm'),t('review_saved_schemes_and_checklist_progress')]];
+ const go=(id)=>{if(id==='schemes'){setCategory('schemes');Q('');T('catalogue')}else{if(id==='catalogue'){setCategory('all');Q('')}T(id)}window.scrollTo({top:0,behavior:'auto'})};
+ const chooseCategory=(id)=>{setCategory(id);Q('');T('catalogue');window.scrollTo({top:0,behavior:'auto'})};
+ const tiles=[['checklist',t('prepare_documents'),t('see_what_is_ready_and_what_is_missing')],['farm',t('my_farm'),t('review_saved_schemes_and_checklist_progress')],['feedback',t('feedback'),d.toolsDesc]];
  return <div className="shell">
  <a className="skip" href="#main">{t('skip_to_main_content')}</a>
  <header className="top"><button className="brand" onClick={()=>go('home')} aria-label={t('brand_home')}><span className="brandmark"><Icon name="farm"/></span><span><span className="brandname">Shivaar <span className="text-base font-semibold" lang="mr">शिवार</span></span><span className="block text-xs muted">{t('brand_subtitle')}</span></span></button><div className="header-controls"><label className="flex flex-col gap-1 text-xs font-semibold muted"><span>{t('translate')}</span><select aria-label={t('choose_language')} value={locale} onChange={e=>changeLanguage(e.target.value)} className="rounded-xl border border-[#b8c9b5] bg-white text-[#173b2c] p-2 text-sm min-w-24 focus-visible:outline-2 focus-visible:outline-[#ba7b17]">{languages.map(l=><option key={l.id} value={l.id} lang={l.id}>{l.label}</option>)}</select></label><button className="primary account-nav" aria-current={tab==='account'?'page':undefined} onClick={()=>go('account')}>{auth.session?accountText.account:accountText.login}</button></div></header>
- <nav className="navstrip" aria-label={t('main_navigation')}>{tabs.map(([id,label])=><button key={id} aria-current={tab===id?'page':undefined} onClick={()=>go(id)}>{label}</button>)}</nav>
+ <nav className="navstrip" aria-label={t('main_navigation')}>{tabs.map(([id,label])=><button key={id} aria-current={tab===id||(id==='catalogue'&&tab==='practice')?'page':undefined} onClick={()=>go(id)}>{label}</button>)}</nav>
  <main id="main">
- <div className="notice">{t('research_prototype_not_a_government_website_do_not_enter_personal_information')}</div>
+ {tab!=='home'&&<div className="notice">{t('research_prototype_not_a_government_website_do_not_enter_personal_information')}</div>}
  {tab==='account'&&<Account locale={locale} auth={auth} onGuest={()=>go('home')} onSignedOut={()=>{S(false);C([false,false,false,false]);A('');R(false)}}/>}
  {tab==='home'&&<>
- <section className="hero"><div className="hero-copy"><span className="eyebrow" style={{color:'#f4d99b'}}>{t('a_simpler_start_for_farmers')}</span><h1>{t('from_farming_to_prosperity')}</h1><p>{t('find_agricultural_support_prepare_documents_and_understand_your_next_step_in_one_place')}</p><div className="actions"><button className="cta" onClick={()=>go('schemes')}>{t('explore_schemes')} →</button></div></div><div className="hero-art"><Landscape/></div></section>
- <div className="section-head"><h2>{t('what_can_we_help_you_with_today')}</h2></div><div className="cards">{tiles.map(([id,label,desc])=><button key={id} className="tile" onClick={()=>go(id)}><span className="tile-icon"><Icon name={id}/></span><strong>{label}</strong><p>{desc}</p><span className="arrow" aria-hidden="true">→</span></button>)}</div>
- <section className="panel mt-6"><h2 className="text-xl font-bold">{t('trust_and_transparency')}</h2><p className="muted mt-2">{t('the_relevant_government_department_determines_eligibility_and_approval_shivaar_does_not_approve_subsidies_or_submit_applications')}</p></section>
+ <section className="hero"><div className="hero-copy"><span className="eyebrow hero-kicker">{d.heroTag}</span><h1>{d.heroTitle}</h1><p>{d.heroDesc}</p><div className="actions"><button className="cta" onClick={()=>go('catalogue')}>{d.browse} →</button><button className="hero-secondary" onClick={()=>go('farm')}>{d.farm}</button></div></div><div className="hero-art"><Landscape/></div></section>
+ <form className="home-search" onSubmit={e=>{e.preventDefault();setCategory('all');T('catalogue');window.scrollTo({top:0,behavior:'auto'})}}><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input type="search" aria-label={d.search} placeholder={d.search} value={q} onChange={e=>Q(e.target.value)}/><button className="primary" type="submit">{d.explore} →</button></form>
+ <div className="section-head"><div><h2>{d.featured}</h2><p className="muted mt-1">{d.featuredDesc}</p></div><button className="text-link" onClick={()=>go('catalogue')}>{d.browse} →</button></div><CategoryGrid locale={locale} onChoose={chooseCategory}/>
+ <div className="section-head"><div><h2>{d.tools}</h2><p className="muted mt-1">{d.toolsDesc}</p></div></div><div className="cards">{tiles.map(([id,label,desc])=><button key={id} className="tile" onClick={()=>go(id)}><span className="tile-icon"><Icon name={id}/></span><strong>{label}</strong><p>{desc}</p><span className="arrow" aria-hidden="true">→</span></button>)}</div>
+ <section className="trust-strip"><span className="tile-icon"><Icon name="farm"/></span><div><h2>{d.trust}</h2><p>{d.trustDesc}</p></div><span className="pilot-label">{d.pilot}</span></section>
  </>}
- {tab==='schemes'&&<section className="view"><h1 className="view-title">{t('explore_agricultural_schemes')}</h1><p className="muted mb-4">{t('search_by_name_or_need_one_illustrative_listing_is_available_for_testing')}</p><input type="search" aria-label={t('search_schemes')} placeholder={t('e_g_tractor_equipment')} value={q} onChange={e=>Q(e.target.value)}/>
- <Catalogue locale={locale} query={q}/><PracticeHeading locale={locale}/>
+ {tab==='catalogue'&&<Directory locale={locale} category={category} onChoose={chooseCategory} query={q} onQuery={Q} onPractice={()=>{Q('');go('practice')}}/>}
+ {tab==='practice'&&<section className="view"><button className="text-link mb-4" onClick={()=>go('schemes')}>← {d.catalogue}</button><h1 className="view-title">{t('explore_agricultural_schemes')}</h1><p className="muted mb-4">{t('search_by_name_or_need_one_illustrative_listing_is_available_for_testing')}</p><input type="search" aria-label={t('search_schemes')} placeholder={t('e_g_tractor_equipment')} value={q} onChange={e=>Q(e.target.value)}/>
+ <PracticeHeading locale={locale}/>
  {matches?<article className="scheme"><span className="status">{t('example_verification_pending')}</span><h2>{title}</h2><p className="muted">{t('an_example_of_how_to_explore_financial_support_for_farm_equipment')}</p><dl className="facts">{[[t('benefit'),t('not_verified')],[t('eligibility'),t('not_verified')],[t('deadline'),t('not_confirmed')],[t('official_reference'),'MahaDBT']].map(([k,v])=><div className="fact" key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl><div className="step"><strong>{t('next_step')}</strong><p>{t('check_eligibility_application_availability_and_any_prior_approval_requirement_on_the_official_portal_before_spending')}</p></div><div className="actions"><a className="primary rounded-xl px-4 py-3 no-underline font-semibold" href="https://mahadbt.maharashtra.gov.in/" target="_blank" rel="noopener noreferrer">{t('open_mahadbt')} ↗</a><button aria-pressed={saved} onClick={()=>S(!saved)}>{saved?t('saved'):t('save_scheme')}</button><button onClick={()=>go('checklist')}>{t('view_checklist')}</button></div></article>:<div className="panel mt-4"><p>{t('no_matching_scheme_try_another_search_term')}</p><button className="mt-3" onClick={()=>Q('')}>{t('clear_search')}</button></div>}</section>}
  {tab==='checklist'&&<section className="view panel"><h1 className="view-title">{t('document_preparation')}</h1><p className="muted">{t('this_is_an_illustrative_checklist_confirm_official_requirements_do_not_upload_documents_here')}</p><p className="font-semibold mt-5" aria-live="polite">{count}/4 {t('ready')}</p><div className="progress" role="progressbar" aria-label={t('preparation')} aria-valuenow={count} aria-valuemin={0} aria-valuemax={4}><span style={{width:count*25+'%'}}/></div>{docs.map((d,i)=><label className="checkline" key={i}><input type="checkbox" checked={checks[i]} onChange={e=>C(checks.map((v,j)=>i===j?e.target.checked:v))}/>{d}</label>)}<div className="actions no-print"><button className="primary" onClick={()=>window.print()}>{t('print_checklist')}</button><button onClick={()=>go('farm')}>{t('my_farm')}</button></div></section>}
  {tab==='farm'&&<section className="view"><h1 className="view-title">{t('my_farm')}</h1><p className="muted mb-4">{t('your_progress_is_session_only_no_account_or_database_is_connected')}</p><div className="panel"><h2 className="text-xl font-bold">{t('saved_schemes')}</h2><p className="mt-3">{saved?title:t('no_saved_schemes_yet')}</p><button className="mt-4" onClick={()=>go('schemes')}>{t('browse_schemes')}</button></div><div className="panel mt-4"><h2 className="text-xl font-bold">{t('document_readiness')}</h2><p className="mt-3">{count}/4 {t('ready')}</p><div className="progress"><span style={{width:count*25+'%'}}/></div><button onClick={()=>go('checklist')}>{t('open_checklist')}</button></div></section>}
  {tab==='feedback'&&<section className="view panel"><h1 className="view-title">{t('feedback_preview')}</h1><p className="muted">{t('this_question_is_for_testing_only_your_answer_will_not_be_submitted_or_stored')}</p><fieldset className="mt-5"><legend className="font-bold">{t('after_exploring_a_scheme_did_you_understand_the_next_step')}</legend>{[['yes',t('yes')],['some',t('partly')],['no',t('no')]].map(([v,l])=><label className="choice" key={v}><input type="radio" name="feedback" value={v} checked={answer===v} onChange={()=>{A(v);R(false)}}/>{l}</label>)}</fieldset><button disabled={!answer} onClick={()=>R(true)}>{t('review_answer')}</button>{review&&<p className="mt-4 muted" role="status">{t('answer_selected_nothing_has_been_sent')}</p>}</section>}
- </main><footer className="footer"><span>{t('shivaar_independent_research_project')}</span><span>v0.5 · myshivaar.com</span></footer></div>
+ </main><footer className="footer"><span>{t('shivaar_independent_research_project')}</span><span>v0.6 · myshivaar.com</span></footer></div>
 }
