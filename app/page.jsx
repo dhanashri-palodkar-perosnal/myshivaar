@@ -1,6 +1,7 @@
 'use client';
 import {useState,useEffect} from 'react';
 import Catalogue,{PracticeHeading} from './catalogue';
+import Account,{authCopy,usePilotAuth} from './account';
 
 const languages = [{id:'en',label:'English'},{id:'mr',label:'मराठी'},{id:'hi',label:'हिन्दी'}];
 const messages = {
@@ -22,7 +23,7 @@ const messages = {
     "review_saved_schemes_and_checklist_progress": "Review saved schemes and checklist progress.",
     "skip_to_main_content": "Skip to main content",
     "main_navigation": "Main navigation",
-    "research_prototype_not_a_government_website_do_not_enter_personal_information": "Research prototype • Not a government website. Do not enter personal information.",
+    "research_prototype_not_a_government_website_do_not_enter_personal_information": "Research prototype • Not a government website. Never enter Aadhaar, bank details or farm documents.",
     "a_simpler_start_for_farmers": "A simpler start for farmers",
     "from_farming_to_prosperity": "From farming to prosperity",
     "find_agricultural_support_prepare_documents_and_understand_your_next_step_in_one_place": "Find agricultural support, prepare documents and understand your next step — in one place.",
@@ -55,7 +56,7 @@ const messages = {
     "ready": "ready",
     "preparation": "Preparation",
     "print_checklist": "Print checklist",
-    "your_progress_is_session_only_no_account_or_database_is_connected": "Your progress is session-only. No account or database is connected.",
+    "your_progress_is_session_only_no_account_or_database_is_connected": "Practice progress is session-only and is not synced to your account.",
     "saved_schemes": "Saved schemes",
     "no_saved_schemes_yet": "No saved schemes yet.",
     "browse_schemes": "Browse schemes",
@@ -93,7 +94,7 @@ const messages = {
     "review_saved_schemes_and_checklist_progress": "जतन केलेल्या योजना आणि तयारी पहा.",
     "skip_to_main_content": "मुख्य मजकुराकडे जा",
     "main_navigation": "मुख्य मेनू",
-    "research_prototype_not_a_government_website_do_not_enter_personal_information": "संशोधन नमुना • हे सरकारी संकेतस्थळ नाही. वैयक्तिक माहिती देऊ नका.",
+    "research_prototype_not_a_government_website_do_not_enter_personal_information": "संशोधन नमुना • हे सरकारी संकेतस्थळ नाही. आधार, बँक माहिती किंवा शेतीची कागदपत्रे देऊ नका.",
     "a_simpler_start_for_farmers": "शेतकऱ्यांसाठी एक नवी सुरुवात",
     "from_farming_to_prosperity": "शेतीपासून समृद्धीपर्यंत",
     "find_agricultural_support_prepare_documents_and_understand_your_next_step_in_one_place": "कृषी योजना शोधा, कागदपत्रांची तयारी करा आणि पुढील पाऊल समजून घ्या.",
@@ -126,7 +127,7 @@ const messages = {
     "ready": "तयार",
     "preparation": "तयारी",
     "print_checklist": "यादी छापा",
-    "your_progress_is_session_only_no_account_or_database_is_connected": "ही माहिती फक्त या सत्रापुरती आहे. खाते किंवा डेटाबेस जोडलेला नाही.",
+    "your_progress_is_session_only_no_account_or_database_is_connected": "सरावाची माहिती फक्त या सत्रापुरती आहे. ती खात्याशी जोडलेली नाही.",
     "saved_schemes": "जतन केलेल्या योजना",
     "no_saved_schemes_yet": "अद्याप कोणतीही योजना जतन केलेली नाही.",
     "browse_schemes": "योजना पहा",
@@ -164,7 +165,7 @@ const messages = {
     "review_saved_schemes_and_checklist_progress": "सहेजी गई योजनाएँ और दस्तावेज़ों की तैयारी देखें।",
     "skip_to_main_content": "मुख्य सामग्री पर जाएँ",
     "main_navigation": "मुख्य मेनू",
-    "research_prototype_not_a_government_website_do_not_enter_personal_information": "शोध का नमूना • यह सरकारी वेबसाइट नहीं है। व्यक्तिगत जानकारी न दें।",
+    "research_prototype_not_a_government_website_do_not_enter_personal_information": "शोध का नमूना • यह सरकारी वेबसाइट नहीं है। आधार, बैंक विवरण या खेत के दस्तावेज़ न दें।",
     "a_simpler_start_for_farmers": "किसानों के लिए एक आसान शुरुआत",
     "from_farming_to_prosperity": "खेती से समृद्धि तक",
     "find_agricultural_support_prepare_documents_and_understand_your_next_step_in_one_place": "कृषि सहायता खोजें, दस्तावेज़ तैयार करें और अगला कदम समझें — एक ही जगह।",
@@ -197,7 +198,7 @@ const messages = {
     "ready": "तैयार",
     "preparation": "तैयारी",
     "print_checklist": "सूची प्रिंट करें",
-    "your_progress_is_session_only_no_account_or_database_is_connected": "आपकी प्रगति केवल इस सत्र तक है। कोई खाता या डेटाबेस जुड़ा नहीं है।",
+    "your_progress_is_session_only_no_account_or_database_is_connected": "अभ्यास की प्रगति केवल इस सत्र तक है। यह खाते से नहीं जुड़ी है।",
     "saved_schemes": "सहेजी गई योजनाएँ",
     "no_saved_schemes_yet": "अभी कोई योजना सहेजी नहीं गई है।",
     "browse_schemes": "योजनाएँ देखें",
@@ -230,6 +231,9 @@ function Landscape(){return <svg aria-hidden="true" viewBox="0 0 440 340" preser
 
 export default function Home(){
  const [locale,setLocale]=useState('en'),[tab,T]=useState('home'),[q,Q]=useState(''),[saved,S]=useState(false),[checks,C]=useState([false,false,false,false]),[answer,A]=useState(''),[review,R]=useState(false);
+ const auth=usePilotAuth();
+ const accountText=authCopy(locale);
+ useEffect(()=>{if(new URLSearchParams(window.location.search).get('account')==='1')T('account')},[]);
  useEffect(()=>{try{const stored=localStorage.getItem('shivaar-language');if(languages.some(l=>l.id===stored))setLocale(stored)}catch{}},[]);
  useEffect(()=>{document.documentElement.lang=locale},[locale]);
  const changeLanguage=(id)=>{if(!languages.some(l=>l.id===id))return;setLocale(id);try{localStorage.setItem('shivaar-language',id)}catch{}};
@@ -244,10 +248,11 @@ export default function Home(){
  const tiles=[['schemes',t('find_schemes'),t('find_support_based_on_your_farming_needs')],['checklist',t('prepare_documents'),t('see_what_is_ready_and_what_is_missing')],['farm',t('my_farm'),t('review_saved_schemes_and_checklist_progress')]];
  return <div className="shell">
  <a className="skip" href="#main">{t('skip_to_main_content')}</a>
- <header className="top"><button className="brand" onClick={()=>go('home')} aria-label={t('brand_home')}><span className="brandmark"><Icon name="farm"/></span><span><span className="brandname">Shivaar <span className="text-base font-semibold" lang="mr">शिवार</span></span><span className="block text-xs muted">{t('brand_subtitle')}</span></span></button><label className="flex flex-col gap-1 text-xs font-semibold muted"><span>{t('translate')}</span><select aria-label={t('choose_language')} value={locale} onChange={e=>changeLanguage(e.target.value)} className="rounded-xl border border-[#b8c9b5] bg-white text-[#173b2c] p-2 text-sm min-w-24 focus-visible:outline-2 focus-visible:outline-[#ba7b17]">{languages.map(l=><option key={l.id} value={l.id} lang={l.id}>{l.label}</option>)}</select></label></header>
+ <header className="top"><button className="brand" onClick={()=>go('home')} aria-label={t('brand_home')}><span className="brandmark"><Icon name="farm"/></span><span><span className="brandname">Shivaar <span className="text-base font-semibold" lang="mr">शिवार</span></span><span className="block text-xs muted">{t('brand_subtitle')}</span></span></button><div className="header-controls"><label className="flex flex-col gap-1 text-xs font-semibold muted"><span>{t('translate')}</span><select aria-label={t('choose_language')} value={locale} onChange={e=>changeLanguage(e.target.value)} className="rounded-xl border border-[#b8c9b5] bg-white text-[#173b2c] p-2 text-sm min-w-24 focus-visible:outline-2 focus-visible:outline-[#ba7b17]">{languages.map(l=><option key={l.id} value={l.id} lang={l.id}>{l.label}</option>)}</select></label><button className="primary account-nav" aria-current={tab==='account'?'page':undefined} onClick={()=>go('account')}>{auth.session?accountText.account:accountText.login}</button></div></header>
  <nav className="navstrip" aria-label={t('main_navigation')}>{tabs.map(([id,label])=><button key={id} aria-current={tab===id?'page':undefined} onClick={()=>go(id)}>{label}</button>)}</nav>
  <main id="main">
  <div className="notice">{t('research_prototype_not_a_government_website_do_not_enter_personal_information')}</div>
+ {tab==='account'&&<Account locale={locale} auth={auth} onGuest={()=>go('home')} onSignedOut={()=>{S(false);C([false,false,false,false]);A('');R(false)}}/>}
  {tab==='home'&&<>
  <section className="hero"><div className="hero-copy"><span className="eyebrow" style={{color:'#f4d99b'}}>{t('a_simpler_start_for_farmers')}</span><h1>{t('from_farming_to_prosperity')}</h1><p>{t('find_agricultural_support_prepare_documents_and_understand_your_next_step_in_one_place')}</p><div className="actions"><button className="cta" onClick={()=>go('schemes')}>{t('explore_schemes')} →</button></div></div><div className="hero-art"><Landscape/></div></section>
  <div className="section-head"><h2>{t('what_can_we_help_you_with_today')}</h2></div><div className="cards">{tiles.map(([id,label,desc])=><button key={id} className="tile" onClick={()=>go(id)}><span className="tile-icon"><Icon name={id}/></span><strong>{label}</strong><p>{desc}</p><span className="arrow" aria-hidden="true">→</span></button>)}</div>
@@ -259,5 +264,5 @@ export default function Home(){
  {tab==='checklist'&&<section className="view panel"><h1 className="view-title">{t('document_preparation')}</h1><p className="muted">{t('this_is_an_illustrative_checklist_confirm_official_requirements_do_not_upload_documents_here')}</p><p className="font-semibold mt-5" aria-live="polite">{count}/4 {t('ready')}</p><div className="progress" role="progressbar" aria-label={t('preparation')} aria-valuenow={count} aria-valuemin={0} aria-valuemax={4}><span style={{width:count*25+'%'}}/></div>{docs.map((d,i)=><label className="checkline" key={i}><input type="checkbox" checked={checks[i]} onChange={e=>C(checks.map((v,j)=>i===j?e.target.checked:v))}/>{d}</label>)}<div className="actions no-print"><button className="primary" onClick={()=>window.print()}>{t('print_checklist')}</button><button onClick={()=>go('farm')}>{t('my_farm')}</button></div></section>}
  {tab==='farm'&&<section className="view"><h1 className="view-title">{t('my_farm')}</h1><p className="muted mb-4">{t('your_progress_is_session_only_no_account_or_database_is_connected')}</p><div className="panel"><h2 className="text-xl font-bold">{t('saved_schemes')}</h2><p className="mt-3">{saved?title:t('no_saved_schemes_yet')}</p><button className="mt-4" onClick={()=>go('schemes')}>{t('browse_schemes')}</button></div><div className="panel mt-4"><h2 className="text-xl font-bold">{t('document_readiness')}</h2><p className="mt-3">{count}/4 {t('ready')}</p><div className="progress"><span style={{width:count*25+'%'}}/></div><button onClick={()=>go('checklist')}>{t('open_checklist')}</button></div></section>}
  {tab==='feedback'&&<section className="view panel"><h1 className="view-title">{t('feedback_preview')}</h1><p className="muted">{t('this_question_is_for_testing_only_your_answer_will_not_be_submitted_or_stored')}</p><fieldset className="mt-5"><legend className="font-bold">{t('after_exploring_a_scheme_did_you_understand_the_next_step')}</legend>{[['yes',t('yes')],['some',t('partly')],['no',t('no')]].map(([v,l])=><label className="choice" key={v}><input type="radio" name="feedback" value={v} checked={answer===v} onChange={()=>{A(v);R(false)}}/>{l}</label>)}</fieldset><button disabled={!answer} onClick={()=>R(true)}>{t('review_answer')}</button>{review&&<p className="mt-4 muted" role="status">{t('answer_selected_nothing_has_been_sent')}</p>}</section>}
- </main><footer className="footer"><span>{t('shivaar_independent_research_project')}</span><span>v0.4 · myshivaar.com</span></footer></div>
+ </main><footer className="footer"><span>{t('shivaar_independent_research_project')}</span><span>v0.5 · myshivaar.com</span></footer></div>
 }
