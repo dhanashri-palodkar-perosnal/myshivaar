@@ -1,14 +1,53 @@
 {
-  "attemptedAt": "2026-12-21T03:08:30.449497+00:00",
+  "attemptedAt": "2026-12-21T03:33:19.893615+00:00",
   "sources": {
     "pdmc": {
-      "attemptedAt": "2026-12-21T03:08:30.449497+00:00",
-      "status": "unavailable"
+      "attemptedAt": "2026-12-21T03:33:19.893615+00:00",
+      "status": "ok",
+      "lastSuccessAt": "2026-12-21T03:33:19.893615+00:00",
+      "fingerprint": "21f7ab82a7a6c133ed5a3f5e10e86ebde35fbc17565d22fb028895d3ca2f7409",
+      "reviewRequired": true
     },
     "state-mechanisation": {
-      "attemptedAt": "2026-12-21T03:08:30.449497+00:00",
+      "attemptedAt": "2026-12-21T03:33:19.893615+00:00",
+      "status": "ok",
+      "lastSuccessAt": "2026-12-21T03:33:19.893615+00:00",
+      "fingerprint": "ae898b0d6a1f0daf6559fd2031c819b8cf3133cd5bf42f8bad7def2244bc3cc1",
+      "reviewRequired": true
+    },
+    "smam": {
+      "attemptedAt": "2026-12-21T03:33:19.893615+00:00",
+      "status": "ok",
+      "lastSuccessAt": "2026-12-21T03:33:19.893615+00:00",
+      "fingerprint": "806819bfe96425f22d8ce606366c9044ee3fd193afc2f5b582221b013c5e45bd",
+      "reviewRequired": true
+    },
+    "orchard": {
+      "attemptedAt": "2026-12-21T03:33:19.893615+00:00",
+      "status": "unavailable"
+    },
+    "birsa": {
+      "attemptedAt": "2026-12-21T03:33:19.893615+00:00",
       "status": "unavailable"
     }
   },
-  "discoveredSchemeIds": []
+  "discoveredSchemeIds": [
+    "E9DDFA703C38E51A147B39AD4D6A9082",
+    "E9DDFA703C38E51A1DD809A4CDCCB84A",
+    "E9DDFA703C38E51A22D675CB15830876",
+    "E9DDFA703C38E51A23C0254248DAFF28",
+    "E9DDFA703C38E51A41E9076B9F87E641",
+    "E9DDFA703C38E51A62CEFB7856E29C24",
+    "E9DDFA703C38E51A64CDF3CE7D352F8F",
+    "E9DDFA703C38E51A986837A04E50D9EF",
+    "E9DDFA703C38E51AA76CB4993576E544",
+    "E9DDFA703C38E51AB73A8DEE20C41691",
+    "E9DDFA703C38E51ABCB57D16990D3318",
+    "E9DDFA703C38E51AC7B56240D6D84F28",
+    "E9DDFA703C38E51ACA98B76653871714",
+    "E9DDFA703C38E51AD2B59110D39A6B05",
+    "E9DDFA703C38E51AD61F6F45B7D0D582",
+    "E9DDFA703C38E51AD8FABF0B538FA508",
+    "E9DDFA703C38E51AF823840F3424F82E"
+  ]
 }
