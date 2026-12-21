@@ -4,6 +4,7 @@ import hashlib
 import json
 import re
 import time
+import unicodedata
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -18,6 +19,9 @@ PATH = "/Farmer/SchemeData/SchemeData"
 SOURCES = {
     "pdmc": "E9DDFA703C38E51AC7B56240D6D84F28",
     "state-mechanisation": "E9DDFA703C38E51A147B39AD4D6A9082",
+    "smam": "E9DDFA703C38E51A23C0254248DAFF28",
+    "orchard": "E9DDFA703C38E51AD8FABF0B538FA508",
+    "birsa": "E9DDFA703C38E51ACA98B76653871714",
 }
 OUT = Path("data/government-source-status.json")
 MAX_BYTES = 2_000_000
@@ -64,21 +68,43 @@ class Page(HTMLParser):
         if not self.skip and data.strip():
             self.parts.append(" ".join(data.split()))
 
-def fingerprint(html):
+TITLES = {
+    "pdmc": ("प्रती थेंब अधिक पिक", "प्रति थेंब अधिक पीक", "per drop more crop"),
+    "state-mechanisation": ("राज्य कृषी यांत्रिकीकरण", "state agriculture mechanization", "state agriculture mechanisation"),
+    "smam": ("कृषी यांत्रिकीकरण उप-अभियान", "sub-mission on farm mechanization", "sub mission on farm mechanization", "sub-mission on farm mechanisation"),
+    "orchard": ("भाऊसाहेब फुंडकर", "bhausaheb fundkar", "bhausaheb phundkar", "bhausaheb phundkar"),
+    "birsa": ("बिरसा मुंडा", "birsa munda"),
+}
+
+def normalize(text):
+    return " ".join(unicodedata.normalize("NFKC", text).replace("\u200b", "").replace("\u200c", "").replace("\u200d", "").split()).casefold()
+
+def fingerprint(html, name):
     page = Page()
     page.feed(html)
-    text = "\n".join(page.parts)
-    # Restrict fingerprint to public scheme notice and scheme sections.
-    start = text.find("शेतकरी बंधू भगिनींसाठी महत्वाची सुचना")
-    if start < 0:
-        start = text.find("योजनेबद्दल")
-    end = text.find("Related Documents", max(start, 0))
-    if start < 0 or end <= start:
-        raise ValueError("scheme markers missing")
-    section = text[start:end]
-    if not all(x in section for x in ("पात्रता", "आवश्यक कागदपत्रे", "अनुदान")):
-        raise ValueError("required sections missing")
-    return hashlib.sha256(section.encode("utf-8")).hexdigest(), page.links
+    text = normalize(" ".join(page.parts))
+    # Accept either public language, but require ordered substantive sections.
+    for about, benefits, eligibility, documents, related in [
+        (("योजनेबद्दल", "योजने बद्दल"), ("अनुदान",), ("पात्रता",), ("आवश्यक कागदपत्रे", "आवश्यक कागदपत्र"), ("related documents", "संबंधित कागदपत्रे")),
+        (("about scheme", "about the scheme"), ("benefits", "subsidy"), ("eligibility",), ("documents required", "required documents"), ("related documents",)),
+    ]:
+        def first(markers, offset=0):
+            hits = [text.find(m, offset) for m in markers]
+            return min((x for x in hits if x >= 0), default=-1)
+        a = first(about)
+        if a < 0 or not any(normalize(title) in text[max(0, a-250):a] for title in TITLES[name]):
+            continue
+        b = first(benefits, a+len(about[0]))
+        e = first(eligibility, b+1) if b >= 0 else -1
+        d = first(documents, e+1) if e >= 0 else -1
+        z = first(related, d+1) if d >= 0 else -1
+        if not (a < b < e < d < z and z-d >= 35 and z-a >= 150):
+            continue
+        # Include the notice and directory so changes to either are flagged.
+        section = text[:z]
+        return hashlib.sha256(section.encode("utf-8")).hexdigest(), page.links
+    raise ValueError("expected scheme title and ordered content sections missing")
+
 
 def main():
     previous = json.loads(OUT.read_text()) if OUT.exists() else {}
@@ -109,7 +135,7 @@ def main():
                 row["status"] = "blocked"
                 print(f"{name}: robots unavailable or disallowed")
             else:
-                digest, found = fingerprint(fetch(url))
+                digest, found = fingerprint(fetch(url), name)
                 links.update(found)
                 successes += 1
                 changed = bool(old.get("fingerprint") and old["fingerprint"] != digest)
