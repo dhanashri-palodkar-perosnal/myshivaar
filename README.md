@@ -2,14 +2,15 @@
 
 Multilingual Farm Operating System research prototype: https://www.myshivaar.com
 
-## Current scope (v0.4, source committed)
+## Current scope (v0.5, source committed)
 
 - English-default mobile-first navigation with Marathi and Hindi translations. The language preference is stored locally on the visitor's device. Additional languages can be added to the locale dictionaries.
 - One illustrative, unverified farm mechanisation listing. No eligibility or deadline claims.
 - Session-only saved scheme and printable document readiness checklist.
 - Feedback question preview; no submission or storage.
 - Read-only catalogue endpoint and reviewed-language catalogue UI implemented; live database connection and deployment not yet verified.
-- No personal data collection, authentication or administrative interface.
+- Optional email magic-link registration, sign-in and sign-out UI; disabled by default pending owner configuration and end-to-end testing.
+- No farm profile persistence, private checklist sync, or administrative interface.
 
 ## Development
 
@@ -43,3 +44,13 @@ The API requests explicit columns and uses the anonymous publishable key. Databa
 ## Checks
 
 Run `node --test tests/*.test.mjs`, `npm run build`, and `npm audit --audit-level=high`. The GitHub Actions workflow runs these checks on pushes and PRs. A committed workflow is not evidence that checks passed. Dependency lockfile, branch protection and full end-to-end tests remain pending.
+
+## Enable pilot authentication (after catalogue setup)
+
+1. In Supabase Authentication, configure the email provider and Site URL as https://www.myshivaar.com. Allow the exact redirect URL https://www.myshivaar.com/?account=1. Keep wildcard redirects out of production.
+2. Review the magic-link email template (confirmation URL, not a standalone OTP), email delivery limits, SMTP settings, abuse protection and authentication rate limits. The built-in email service may restrict recipients; use authorized test addresses only until delivery is configured.
+3. Keep public signup disabled in Supabase until pilot consent, privacy notice, account deletion/support process and signup abuse controls are approved. The frontend feature flag alone is not a security boundary; the publishable key is public. Enable signup only when intentionally opening registration.
+4. Set `SHIVAAR_AUTH_ENABLED=true` in Vercel production after the above, with the existing `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` values. Redeploy. Preview hosts do not initiate login. No service-role or secret key is required.
+5. Test sign-up consent, email delivery, same-browser PKCE callback, returning login, logout, expired link, wrong browser and disabled-state handling. Do not use real farmer accounts until testing passes.
+
+The SDK manages browser session persistence and PKCE. No authorization decision is made from client session state; it is used only to render the account UI. No private account-data API exists yet. Future private tables require server-side verified identity, RLS and cross-account isolation tests. Browser token storage is exposed to XSS risk; a restrictive CSP and server-side session architecture should be reviewed before expanding sensitive functionality. No email addresses or tokens are logged by Shivaar application code. Sign-out is local to the current browser session.
