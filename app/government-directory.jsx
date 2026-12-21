@@ -1,6 +1,7 @@
 'use client';
 import {useState} from 'react';
 import {governmentReferences} from '../lib/government-references.mjs';
+import SchemeChecklist,{MonitoringSummary,useGovernmentStatus} from './scheme-checklist';
 
 const copy={
  en:{title:'Government scheme directory',intro:'Real programmes listed by government sources. Check the official portal for current eligibility, documents and application dates. Shivaar summaries are not government approvals.',all:'All',india:'Central / national',maharashtra:'Maharashtra portal',category:'Category',scope:'Coverage / source',count:'programmes',detail:'Official scheme reference',index:'Official directory listing',checked:'Source checked',unknown:'Application window not confirmed',link:'View official reference',no:'No programmes match your filters.',income:'Income support',insurance:'Crop insurance',soil:'Soil health',equipment:'Machinery',water:'Irrigation',horticulture:'Horticulture',crops:'Crop support',targeted:'Targeted schemes',note:'Translations are Shivaar summaries and have not undergone local-language review. For authoritative rules, consult the government source.'},
@@ -10,6 +11,7 @@ const copy={
 const categories=['income','insurance','soil','equipment','water','horticulture','crops','targeted'];
 export default function GovernmentDirectory({locale,query=''}){
  const t=copy[locale]||copy.en;
+ const status=useGovernmentStatus();
  const [scope,setScope]=useState('all'),[category,setCategory]=useState('all');
  const words=query.trim().toLocaleLowerCase().split(/\s+/);
  const rows=governmentReferences.filter(r=>{
@@ -18,12 +20,14 @@ export default function GovernmentDirectory({locale,query=''}){
  });
  return <section className="mt-6" aria-label={t.title}>
   <h2 className="directory-subtitle">{t.title}</h2><p className="muted mb-4">{t.intro}</p>
+  <MonitoringSummary locale={locale} status={status}/>
   <div className="gov-filters"><label>{t.scope}<select value={scope} onChange={e=>setScope(e.target.value)}>{['all','india','maharashtra'].map(x=><option key={x} value={x}>{t[x]}</option>)}</select></label><label>{t.category}<select value={category} onChange={e=>setCategory(e.target.value)}>{['all',...categories].map(x=><option key={x} value={x}>{t[x]}</option>)}</select></label></div>
   <p className="muted text-sm my-4" role="status">{rows.length} / {governmentReferences.length} {t.count}</p>
   <div className="gov-grid">{rows.map(r=>{const [name,description]=r[locale]||r.en;return <article className="gov-card" key={r.id}>
    <div className="gov-tags"><span>{t[r.scope]}</span><span>{t[r.category]}</span></div>
    <h3>{name}</h3><p>{description}</p>
    <div className="gov-meta"><strong>{t[r.sourceType]}</strong><span>{t.checked}: {r.checkedOn}</span><span>{t.unknown}</span></div>
+   <SchemeChecklist scheme={r} locale={locale} status={status}/>
    <a href={r.url} target="_blank" rel="noopener noreferrer" className="gov-link">{t.link} ↗</a>
   </article>})}</div>
   {!rows.length&&<p className="panel">{t.no}</p>}
