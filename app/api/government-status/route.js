@@ -7,7 +7,7 @@ export async function GET(){
   const res=await fetch(url,{next:{revalidate:900},signal:AbortSignal.timeout(5000)});
   if(!res.ok)throw Error('source status');
   const raw=await res.json(),sources={};
-  for(const id of ['pdmc','state-mechanisation']){
+  for(const id of ['pdmc','state-mechanisation','smam','orchard','birsa']){
    const r=raw.sources?.[id];
    if(r)sources[id]={status:['ok','blocked','unavailable'].includes(r.status)?r.status:'unavailable',attemptedAt:date(r.attemptedAt),lastSuccessAt:date(r.lastSuccessAt),reviewRequired:r.reviewRequired===true};
   }
