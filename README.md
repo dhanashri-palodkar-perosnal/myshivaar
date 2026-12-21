@@ -2,10 +2,11 @@
 
 Multilingual Farm Operating System research prototype: https://www.myshivaar.com
 
-## Current scope (v0.5, source committed)
+## Current scope (v0.6, source committed)
 
 - English-default mobile-first navigation with Marathi and Hindi translations. The language preference is stored locally on the visitor's device. Additional languages can be added to the locale dictionaries.
-- One illustrative, unverified farm mechanisation listing. No eligibility or deadline claims.
+- Unified multilingual discovery catalogue: government schemes, seeds, soil inputs, machinery, irrigation and farm services. Non-scheme categories are static educational guides, not verified supplier listings, inventory, pricing or transactional commerce.
+- One illustrative, unverified farm mechanisation listing, separated from the verified catalogue. No eligibility or deadline claims.
 - Session-only saved scheme and printable document readiness checklist.
 - Feedback question preview; no submission or storage.
 - Read-only catalogue endpoint and reviewed-language catalogue UI implemented; live database connection and deployment not yet verified.
@@ -54,3 +55,7 @@ Run `node --test tests/*.test.mjs`, `npm run build`, and `npm audit --audit-leve
 5. Test sign-up consent, email delivery, same-browser PKCE callback, returning login, logout, expired link, wrong browser and disabled-state handling. Do not use real farmer accounts until testing passes.
 
 The SDK manages browser session persistence and PKCE. No authorization decision is made from client session state; it is used only to render the account UI. No private account-data API exists yet. Future private tables require server-side verified identity, RLS and cross-account isolation tests. Browser token storage is exposed to XSS risk; a restrictive CSP and server-side session architecture should be reviewed before expanding sensitive functionality. No email addresses or tokens are logged by Shivaar application code. Sign-out is local to the current browser session.
+
+## Catalogue expansion (v0.6)
+
+The homepage and Catalogue tab use a shared multilingual category directory. Search matches category names, descriptions and guide topics in all three languages; within Government schemes, search uses the reviewed database catalogue. Non-scheme categories are educational only. No supplier, inventory, checkout, booking or payment integrations exist. The subsidy-first research pilot remains the first validation milestone. Before actual marketplace listings, agree on supplier verification, catalogue schema, provenance, pricing freshness, commercial terms and privacy controls. Browser rendering and language quality require validation.
