@@ -92,11 +92,12 @@ def main():
         robots.parse(fetch(BASE + "/robots.txt").splitlines())
         allowed = True
     except urllib.error.HTTPError as exc:
+        print(f"robots HTTP status: {exc.code}")
         if exc.code in (404, 410):
             robots.parse([])
             allowed = True
-    except Exception:
-        pass
+    except Exception as exc:
+        print(f"robots check failed: {type(exc).__name__}")
     links = set()
     successes = 0
     for name, key in SOURCES.items():
@@ -106,6 +107,7 @@ def main():
         try:
             if not allowed or not robots.can_fetch(AGENT, url):
                 row["status"] = "blocked"
+                print(f"{name}: robots unavailable or disallowed")
             else:
                 digest, found = fingerprint(fetch(url))
                 links.update(found)
@@ -113,8 +115,12 @@ def main():
                 changed = bool(old.get("fingerprint") and old["fingerprint"] != digest)
                 row.update(status="ok", lastSuccessAt=now, fingerprint=digest,
                            reviewRequired=bool(old.get("reviewRequired") or changed or not old.get("fingerprint")))
-        except Exception:
+        except urllib.error.HTTPError as exc:
             row["status"] = "unavailable"
+            print(f"{name}: HTTP {exc.code}")
+        except Exception as exc:
+            row["status"] = "unavailable"
+            print(f"{name}: {type(exc).__name__}" + (f" ({exc})" if isinstance(exc, ValueError) else ""))
         result["sources"][name] = row
         time.sleep(max(3, robots.crawl_delay(AGENT) or 0))
     if successes:
