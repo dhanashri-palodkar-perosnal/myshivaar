@@ -1,4 +1,5 @@
 'use client';
+import Mitra from "./mitra";
 import {useState,useEffect} from 'react';
 import {PracticeHeading} from './catalogue';
 import Directory,{CategoryGrid,directoryCopy} from './directory';
@@ -260,6 +261,7 @@ export default function Home(){
  {tab==='home'&&<>
  <section className="hero"><div className="hero-copy"><span className="eyebrow hero-kicker">{d.heroTag}</span><h1>{d.heroTitle}</h1><p>{d.heroDesc}</p><div className="actions"><button className="cta" onClick={()=>go('catalogue')}>{d.browse} →</button><button className="hero-secondary" onClick={()=>go('farm')}>{d.farm}</button></div></div><div className="hero-art"><Landscape/></div></section>
  <form className="home-search" onSubmit={e=>{e.preventDefault();setCategory('all');T('catalogue');window.scrollTo({top:0,behavior:'auto'})}}><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input type="search" aria-label={d.search} placeholder={d.search} value={q} onChange={e=>Q(e.target.value)}/><button className="primary" type="submit">{d.explore} →</button></form>
+ <Mitra key={locale} locale={locale} choose={chooseCategory}/>
  <div className="section-head"><div><h2>{d.featured}</h2><p className="muted mt-1">{d.featuredDesc}</p></div><button className="text-link" onClick={()=>go('catalogue')}>{d.browse} →</button></div><CategoryGrid locale={locale} onChoose={chooseCategory}/>
  <div className="section-head"><div><h2>{d.tools}</h2><p className="muted mt-1">{d.toolsDesc}</p></div></div><div className="cards">{tiles.map(([id,label,desc])=><button key={id} className="tile" onClick={()=>go(id)}><span className="tile-icon"><Icon name={id}/></span><strong>{label}</strong><p>{desc}</p><span className="arrow" aria-hidden="true">→</span></button>)}</div>
  <section className="trust-strip"><span className="tile-icon"><Icon name="farm"/></span><div><h2>{d.trust}</h2><p>{d.trustDesc}</p></div><span className="pilot-label">{d.pilot}</span></section>
