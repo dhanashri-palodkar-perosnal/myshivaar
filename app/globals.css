@@ -97,3 +97,7 @@ body{background:var(--cream);color:var(--ink);font-family:system-ui,-apple-syste
 .mitra a{display:inline-block;color:#155637;font-weight:650;text-decoration:underline;text-underline-offset:3px}
 .mitra-options button{text-align:start}
 .mitra [role=log]{max-height:55vh;overflow:auto}
+.mitra .mitra-ai{display:flex;gap:.7rem;align-items:center;padding:.8rem;background:#e0f0de;border-radius:12px;margin-bottom:.75rem;cursor:pointer}
+.mitra .mitra-ai input{flex:none;width:1.2rem;height:1.2rem;accent-color:#17452e}
+.mitra small{display:block;margin-bottom:.6rem}
+.mitra [role=log] a{margin-bottom:.8rem}
