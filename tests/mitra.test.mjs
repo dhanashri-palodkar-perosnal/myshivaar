@@ -22,3 +22,29 @@ test('no provider prose or unrelated categories',async()=>{
    assert.deepEqual(await answer(q,{rank}),await answer(q));
  assert.equal((await answer(q,{rank:()=> 'water'})).matches[0].id,'water');
 });
+
+import {questions} from '../lib/questions.mjs';
+for(const [id,prompts] of Object.entries(questions)){
+ test('localized, sourced answers: '+id,async()=>{
+  const texts=new Set();
+  for(const [i,locale] of ['en','mr','hi'].entries()){
+   const result=await (await post(prompts[i],locale)).json();
+   assert.equal(result.mode,'answer');
+   assert.equal(result.id,id);
+   assert.equal(result.question,prompts[i]);
+   assert.ok(result.text.length>40);
+   texts.add(result.text);
+   assert.match(result.url,/^https:\/\/(agritech.tnau.ac.in|www.fao.org|apps.extension.umn.edu|extension.umn.edu)\//);
+  }
+  assert.equal(texts.size,3);
+ });
+}
+test('scope limits and free-form questions',async()=>{
+ for(const q of ['yellow onion leaves spray','ठिबक औषध किती','प्याज पीली पत्तियाँ दवा']){
+  assert.equal((await (await post(q)).json()).mode,'expert');
+ }
+ for(const q of ['when to sow soybeans','onion prices','soil sample and drip blockage']){
+  assert.equal((await (await post(q)).json()).mode,'catalogue');
+ }
+ assert.equal((await (await post('How can I improve my soil’s water retention?')).json()).id,'retain');
+});

@@ -93,3 +93,7 @@ body{background:var(--cream);color:var(--ink);font-family:system-ui,-apple-syste
 .mitra-guide{display:block;width:100%;text-align:left;margin-top:.4rem}
 .mitra button:hover:enabled{background:#17452e!important;color:white}
 .mitra button:disabled{opacity:.6}
+.mitra details summary{font-size:1rem;text-decoration:underline;text-underline-offset:3px}
+.mitra a{display:inline-block;color:#155637;font-weight:650;text-decoration:underline;text-underline-offset:3px}
+.mitra-options button{text-align:start}
+.mitra [role=log]{max-height:55vh;overflow:auto}
