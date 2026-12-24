@@ -1,33 +1,33 @@
 {
-  "attemptedAt": "2026-12-23T06:21:35.488474+00:00",
+  "attemptedAt": "2026-12-24T06:30:33.959114+00:00",
   "sources": {
     "pdmc": {
-      "attemptedAt": "2026-12-23T06:21:35.488474+00:00",
+      "attemptedAt": "2026-12-24T06:30:33.959114+00:00",
       "status": "ok",
-      "lastSuccessAt": "2026-12-23T06:21:35.488474+00:00",
+      "lastSuccessAt": "2026-12-24T06:30:33.959114+00:00",
       "fingerprint": "21f7ab82a7a6c133ed5a3f5e10e86ebde35fbc17565d22fb028895d3ca2f7409",
       "reviewRequired": true
     },
     "state-mechanisation": {
-      "attemptedAt": "2026-12-23T06:21:35.488474+00:00",
+      "attemptedAt": "2026-12-24T06:30:33.959114+00:00",
       "status": "ok",
-      "lastSuccessAt": "2026-12-23T06:21:35.488474+00:00",
+      "lastSuccessAt": "2026-12-24T06:30:33.959114+00:00",
       "fingerprint": "ae898b0d6a1f0daf6559fd2031c819b8cf3133cd5bf42f8bad7def2244bc3cc1",
       "reviewRequired": true
     },
     "smam": {
-      "attemptedAt": "2026-12-23T06:21:35.488474+00:00",
+      "attemptedAt": "2026-12-24T06:30:33.959114+00:00",
       "status": "ok",
-      "lastSuccessAt": "2026-12-23T06:21:35.488474+00:00",
+      "lastSuccessAt": "2026-12-24T06:30:33.959114+00:00",
       "fingerprint": "806819bfe96425f22d8ce606366c9044ee3fd193afc2f5b582221b013c5e45bd",
       "reviewRequired": true
     },
     "orchard": {
-      "attemptedAt": "2026-12-23T06:21:35.488474+00:00",
+      "attemptedAt": "2026-12-24T06:30:33.959114+00:00",
       "status": "unavailable"
     },
     "birsa": {
-      "attemptedAt": "2026-12-23T06:21:35.488474+00:00",
+      "attemptedAt": "2026-12-24T06:30:33.959114+00:00",
       "status": "unavailable"
     }
   },
